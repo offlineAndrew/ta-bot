@@ -1,0 +1,9 @@
+{
+  "name": "ta-terminal-bot",
+  "version": "2.0.0",
+  "description": "Telegram alert bot for TA Terminal (GitHub Actions)",
+  "main": "bot.js",
+  "type": "commonjs",
+  "scripts": { "start": "node bot.js" },
+  "engines": { "node": ">=18" }
+}
