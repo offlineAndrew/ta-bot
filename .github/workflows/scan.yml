@@ -1,0 +1,46 @@
+name: TA Terminal Scan
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # каждые 5 минут (минимум для GitHub Actions)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ta-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run scanner
+        env:
+          TG_BOT_TOKEN:  ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID:    ${{ secrets.TG_CHAT_ID }}
+          SCAN_POOL:     volume
+          SCAN_LIMIT:    '100'
+          MIN_VOL_M:     '20'
+          MIN_CHECKLIST: '5'
+          ONLY_SIGNAL:   'true'
+        run: node bot.js
+
+      - name: Save state
+        run: |
+          if [ -f .bot_state.json ]; then
+            git config user.name "ta-bot"
+            git config user.email "ta-bot@users.noreply.github.com"
+            git add .bot_state.json
+            git commit -m "update state [skip ci]" || echo "nothing to commit"
+            git push || echo "push skipped"
+          fi
